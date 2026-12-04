@@ -867,6 +867,15 @@ jobs:
             echo "::error::selinux_hide.c not found"
             exit 1
           fi
+          U=$(find . -name util.h -path '*KernelSU/kernel/include*' 2>/dev/null | head -1)
+          echo "avc macro target: $U"
+          if [ -n "$U" ]; then
+            sed -i 's|avc_has_perm(\&selinux_state, __VA_ARGS__)|avc_has_perm(__VA_ARGS__)|' "$U"
+            echo "--- avc macro after ---"
+            grep -n "ksu_avc_has_perm_compat" "$U" | head -3
+          else
+            echo "::warning::util.h not found, skip avc fix"
+          fi
 
       - name: Apply BBRv3
         if: ${{ github.event.inputs.CCM == 'true' && env.KMI != 'android16-6.12' }}
